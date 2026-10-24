@@ -12,9 +12,8 @@ LUCI_TITLE:=Small modification of Ports Status
 LUCI_DEPENDS:=+luci-mod-admin-full
 LUCI_PKGARCH:=all
 PKG_LICENSE:=MIT
-PKG_VERSION:=1.0.7
-PKG_RELEASE:=20260517
-
+PKG_VERSION:=1.0.8
+PKG_RELEASE:=20261019
 
 define Package/luci-app-ports-status-mod/conffiles
 /etc/user_defined_ports.json

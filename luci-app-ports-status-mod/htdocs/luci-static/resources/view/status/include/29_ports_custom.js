@@ -27,9 +27,91 @@
 		'.ports-operation-status .spinning {',
 		'  display: inline-block;',
 		'  margin-right: 8px;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox {',
+		'  display: flex;',
+		'  flex-direction: column;',
+		'  align-items: stretch;',
+		'  box-sizing: border-box;',
+		'  text-align: center;',
+		'  min-width: 60px !important;',
+		'  max-width: 80px !important;',
+		'  width: 100%;',
+		'  margin: .2em auto !important;',
+		'}',
+		'html.theme-footstrap .ports-container {',
+		'  grid-template-columns: repeat(auto-fit, minmax(60px, 80px)) !important;',
+		'  justify-content: start;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .ifacebox-head,',
+		'html.theme-footstrap .ports-container .ifacebox > .ifacebox-body {',
+		'  display: block;',
+		'  width: 100%;',
+		'  box-sizing: border-box;',
+		'  float: none;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .ifacebox-head.cbi-tooltip-container {',
+		'  display: flex;',
+		'}',
+		'html.theme-footstrap .ports-container .port-speed-body {',
+		'  padding: 0.3em 0.5em;',
+		'  line-height: 1.3;',
+		'}',
+		'html.theme-footstrap .ports-container .port-speed-body img {',
+		'  display: block;',
+		'  margin: 0 auto 0.2em auto;',
+		'}',
+		'html.theme-footstrap .ports-container .port-speed-body .port-speed-text {',
+		'  display: block;',
+		'  width: 100%;',
+		'  text-align: center;',
+		'}',
+		'html.theme-footstrap .ports-container .port-status-body {',
+		'  display: block;',
+		'  clear: both;',
+		'  padding: 0.25em 0.5em;',
+		'  text-align: center;',
+		'  white-space: nowrap;',
+		'  border-top: 1px solid var(--border-color-medium);',
+		'  border-bottom: 1px solid var(--border-color-medium);',
+		'}',
+		'html.theme-footstrap .ports-container .port-status-body > span {',
+		'  display: inline-block;',
+		'  vertical-align: middle;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .port-label {',
+		'  order: 1 !important;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .port-description {',
+		'  order: 2 !important;',
+		'  text-align: center;',
+		'  border-bottom: 1px solid var(--border-color-medium);',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .port-speed-body {',
+		'  order: 3 !important;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .ifacebox-head.cbi-tooltip-container {',
+		'  order: 4 !important;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .port-status-body {',
+		'  order: 5 !important;',
+		'}',
+		'html.theme-footstrap .ports-container .ifacebox > .port-traffic-body {',
+		'  order: 6 !important;',
 		'}'
 	].join('\n');
 	document.head.appendChild(style);
+
+	try {
+		var mediaBase = (window.L && L.env && L.env.mediaurlbase) || '';
+		var isFootstrap = /footstrap/i.test(mediaBase) ||
+			!!document.querySelector('link[rel="stylesheet"][href*="footstrap"]');
+
+		if (isFootstrap)
+			document.documentElement.classList.add('theme-footstrap');
+	} catch (e) {
+		console.warn('Theme detection failed:', e);
+	}
 })();
 
 var callGetBuiltinEthernetPorts = rpc.declare({
@@ -1431,12 +1513,13 @@ return baseclass.extend({
 				labelDiv,
 				descriptionDiv,
 				E('div', { 
-					'class': 'ifacebox-body',
+					'class': 'ifacebox-body port-speed-body',
 					'style': 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'
 				}, [
 					E('img', { 'src': L.resource('icons/port_%s.svg').format(carrier ? 'up' : 'down') }),
 					E('br'),
 					E('span', {
+						'class': 'port-speed-text',
 						'style': 'display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
 						'title': carrier ? 
 							(speed > 0 && duplex ? _('Speed: %d Mibit/s, Duplex: %s').format(speed, duplex) : _('Connected')) : 
@@ -1455,12 +1538,12 @@ return baseclass.extend({
 					E('span', { 'class': 'cbi-tooltip left' }, [ renderNetworksTooltip(pmap) ])
 				]),
 				E('div', { 
-					'class': 'ifacebox-body',
+					'class': 'ifacebox-body port-status-body',
 					'style': 'padding: 0.15em 0.5em; text-align: center; border-top: 1px solid var(--border-color-medium); border-bottom: 1px solid var(--border-color-medium); background: transparent; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'
 				}, [
 					statusElement
 				]),
-				E('div', { 'class': 'ifacebox-body' }, [
+				E('div', { 'class': 'ifacebox-body port-traffic-body' }, [
 					E('div', { 'class': 'cbi-tooltip-container', 'style': 'text-align:left;font-size:80%' }, [
 						'\u25b2\u202f%1024.1mB'.format(port.netdev.getTXBytes()),
 						E('br'),
